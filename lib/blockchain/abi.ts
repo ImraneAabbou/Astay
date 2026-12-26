@@ -1,6 +1,13 @@
-// Minimal ABI placeholder for Astay voting contract.
-// Replace with the real ABI once the contract is implemented (Open decisions #1-#6).
+// Generated to match contracts/src/Astay.sol
 export const astayAbi = [
+  {
+    type: "constructor",
+    inputs: [
+      { name: "admin_", type: "address" },
+      { name: "gate_", type: "address" },
+    ],
+    stateMutability: "nonpayable",
+  },
   {
     type: "function",
     name: "createProposal",
@@ -49,6 +56,16 @@ export const astayAbi = [
   },
   {
     type: "function",
+    name: "getOptionTally",
+    stateMutability: "view",
+    inputs: [
+      { name: "proposalId", type: "uint256" },
+      { name: "optionIndex", type: "uint8" },
+    ],
+    outputs: [{ name: "", type: "uint256" }],
+  },
+  {
+    type: "function",
     name: "hasVoted",
     stateMutability: "view",
     inputs: [
@@ -58,8 +75,37 @@ export const astayAbi = [
     outputs: [{ name: "", type: "bool" }],
   },
   {
+    type: "function",
+    name: "exists",
+    stateMutability: "view",
+    inputs: [{ name: "proposalId", type: "uint256" }],
+    outputs: [{ name: "", type: "bool" }],
+  },
+  {
+    type: "function",
+    name: "gate",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "address" }],
+  },
+  {
+    type: "function",
+    name: "admin",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ name: "", type: "address" }],
+  },
+  {
+    type: "function",
+    name: "setGate",
+    stateMutability: "nonpayable",
+    inputs: [{ name: "newGate", type: "address" }],
+    outputs: [],
+  },
+  {
     type: "event",
     name: "ProposalCreated",
+    anonymous: false,
     inputs: [
       { name: "proposalId", type: "uint256", indexed: true },
       { name: "creator", type: "address", indexed: true },
@@ -73,10 +119,20 @@ export const astayAbi = [
   {
     type: "event",
     name: "VoteCast",
+    anonymous: false,
     inputs: [
       { name: "proposalId", type: "uint256", indexed: true },
       { name: "voter", type: "address", indexed: true },
       { name: "optionIndex", type: "uint8", indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "GateUpdated",
+    anonymous: false,
+    inputs: [
+      { name: "oldGate", type: "address", indexed: true },
+      { name: "newGate", type: "address", indexed: true },
     ],
   },
 ] as const;

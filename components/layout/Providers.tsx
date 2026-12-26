@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { i18next } from "@/i18n/client";
 import { defaultLocale, type Locale } from "@/i18n";
+import { WalletProvider } from "./WalletContext";
 
 interface AppContextValue {
   locale: Locale;
@@ -53,5 +54,9 @@ export function Providers({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", next === "dark");
   };
 
-  return <AppContext.Provider value={{ locale, setLocale, theme, toggleTheme }}>{children}</AppContext.Provider>;
+  return (
+    <WalletProvider>
+      <AppContext.Provider value={{ locale, setLocale, theme, toggleTheme }}>{children}</AppContext.Provider>
+    </WalletProvider>
+  );
 }

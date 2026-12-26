@@ -1,13 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { decodeEventLog } from "viem";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/client";
 import { PlusIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { useWallet } from "@/components/layout/WalletContext";
+import { sendCreateProposal } from "@/lib/blockchain/wallet";
+import { publicClient } from "@/lib/blockchain/client";
+import { astayAbi } from "@/lib/blockchain/abi";
 
 interface DraftOption {
   title: string;
@@ -18,6 +23,7 @@ interface DraftOption {
 export default function CreateProposalPage() {
   const { t } = useI18n();
   const router = useRouter();
+  const { status, address, connect } = useWallet();
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -31,19 +37,29 @@ export default function CreateProposalPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (status !== "connected" || !address) {
+      await connect();
+      return;
+    }
     if (options.length < 2 || options.some((o) => !o.title.trim())) {
       setError(t("create.minOptions"));
       return;
     }
+    const end = Math.floor(new Date(endDate).getTime() / 1000);
+    if (!Number.isFinite(end) || end <= Math.floor(Date.now() / 1000)) {
+      setError("End time must be in the future.");
+      return;
+    }
+
     setSubmitting(true);
     try {
+      // 1. Pin canonical metadata via server (hides PINATA_JWT) -> get CID + fingerprint
       const res = await fetch("/api/proposals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: title.trim(),
           desc: desc.trim() || undefined,
-          end: Math.floor(new Date(endDate).getTime() / 1000),
           options: options.map((o) => ({
             title: o.title.trim(),
             img: o.img.trim() || undefined,
@@ -53,8 +69,30 @@ export default function CreateProposalPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t("common.error"));
-      // Next step: wallet signs createProposal(data.hash, data.uri, ...) then route to /proposals/:id
-      setError("Metadata pinned. On-chain transaction wiring pending.");
+
+      // 2. Wallet signs createProposal with immutable metadataUri + fingerprint
+      const start = BigInt(Math.floor(Date.now() / 1000));
+      const txHash = await sendCreateProposal({
+        account: address,
+        metadataUri: data.uri,
+        metadataHash: data.hash,
+        optionCount: options.length,
+        start,
+        end: BigInt(end),
+      });
+
+      // 3. Wait for receipt, read emitted proposalId, route to /proposals/:id
+      const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+      const log = receipt.logs.find((l) => l.address.toLowerCase() === process.env.NEXT_PUBLIC_CONTRACT_ADDRESS?.toLowerCase());
+      if (!log) throw new Error("ProposalCreated event not found in receipt.");
+      const decoded = decodeEventLog({
+        abi: astayAbi,
+        data: log.data,
+        topics: log.topics,
+      });
+      if (decoded.eventName !== "ProposalCreated") throw new Error("Unexpected event in receipt.");
+      const proposalId = decoded.args.proposalId;
+      router.push(`/proposals/${proposalId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.error"));
     } finally {
@@ -102,9 +140,10 @@ export default function CreateProposalPage() {
 
           <Input label={t("create.endDate")} type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
 
+          {status !== "connected" && <p className="text-xs text-amber-600 dark:text-amber-400">{t("wallet.viewOnlyNotice")}</p>}
           {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
           <Button type="submit" disabled={submitting} icon={<PlusIcon size={16} />}>
-            {submitting ? t("create.submitting") : t("create.submit")}
+            {submitting ? t("create.submitting") : status === "connected" ? t("create.submit") : t("wallet.connect")}
           </Button>
         </form>
       </Card>

@@ -164,13 +164,22 @@ Astay is a Web3 voting/proposal platform.
 - **Abstain:** a neutral vote choice (“participate but neither yes nor no”). Counts as voted; optional (not decided).
 - **Fingerprint:** a hash/CID of canonical content used to detect tampering.
 
-## 11) Open Decisions (to confirm)
+## 11) Locked Decisions (confirmed interactively)
 
-1. **Network:** confirm `local → Base Sepolia → Base` (or choose another EVM/L2).
-2. **Vote options:** `Yes/No` or `Yes/No/Abstain`? single-choice, final (no vote change)?
-3. **Proposal creation & timing:** who can create (anyone for now)? does creator set `end`/duration?
-4. **Results timing:** show tally live while open (recommended: yes) — confirm.
-5. **Contract toolchain:** Foundry (recommended) or Hardhat?
-6. **Contract change strategy:** gate address configurable by admin (recommended) vs full upgradeable proxy?
-7. **Frontend framework confirmation:** Next.js App Router (confirmed) — any preference for wallet/RPC libs (viem/wagmi) later?
-8. **Repo visibility:** public or private GitHub repo.
+1. **Network:** `local (Anvil) → Base Sepolia (testnet) → Base (prod)`.
+2. **Vote options:** **custom options per proposal** (2..32), single-choice, final (no vote change). Created once, immutable.
+3. **Proposal creation & timing:** **anyone connected** can create; **creator sets `end`** (start = creation time).
+4. **Results timing:** **live results while voting is open** (and after).
+5. **Toolchain:** **Foundry** (Solidity + Forge + Anvil), under `contracts/`.
+6. **Contract change strategy:** **configurable gate address** (`Astay.setGate` by admin; `OpenGate` → `AllowlistGate`/verifier later). No upgradeable proxy.
+7. **Frontend:** Next.js App Router + viem for wallet/RPC.
+
+## 12) Implementation Notes
+
+- Contracts live in `contracts/` (`foundry.toml`, `src/Astay.sol`, `src/IEligibilityGate.sol`, `src/OpenGate.sol`, `src/AllowlistGate.sol`, `test/Astay.t.sol`, `script/Deploy.s.sol`). Run `forge test` inside `contracts/`.
+- `lib/blockchain/abi.ts` mirrors `Astay.sol`. `lib/blockchain/config.ts` uses `NEXT_PUBLIC_CONTRACT_ADDRESS` (public) and `RPC_URL` (server-only).
+- `app/api/proposals` (POST) pins metadata to IPFS server-side with `PINATA_JWT` and returns `{ uri, hash, metadata }`.
+- `app/api/proposals/[id]` (GET) reads proposal + tally + metadata from server and verifies the on-chain fingerprint.
+- `app/api/proposals/mine` (GET) scans `ProposalCreated` logs filtered by `creator` (v1; RPC range limits may apply on busy chains — add an indexer later if needed).
+- Writing (`createProposal`, `vote`) happens client-side via `lib/blockchain/wallet.ts` (injected wallet signs), so the frontend never needs private keys.
+- `NEXT_PUBLIC_CONTRACT_ADDRESS` must be set (`.env.local`) after deploying `Astay.sol` before create/vote/read flows will work.
