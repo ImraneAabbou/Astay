@@ -6,7 +6,7 @@
 
 - **Name:** Astay
 - **Type:** Web3 voting/proposal platform (blockchain project).
-- **Status:** Planning / early build. Decisions below are the source of truth unless updated.
+- **Status:** Early implementation (Next.js scaffold + typed UI shell + server-side IPFS pin route; contracts and on-chain wiring pending). Decisions below are the source of truth unless updated.
 
 ## Stack & Conventions (must follow)
 
@@ -16,8 +16,8 @@
   - `components/layout` — layouts
   - `components/ui` — UI elements
 - **Styling:** TailwindCSS + dark/light mode support.
-- **Types:** keep app types in `@types/` (respect typing across the app).
-- **i18n:** i18next, with separate language content/objects in `@i18n/` (typed keys).
+- **Types:** app types in `types/` via the `@/types` alias (strict typing everywhere).
+- **i18n:** i18next + react-i18next, language content/objects in `i18n/` via the `@/i18n` alias (`EnMessages` defines the shape every locale must satisfy).
 - **Secrets:** hide API keys server-side (Next.js server components / server actions / route handlers, env vars). Do not expose keys to the client.
 - **Frontend focus note:** frontend will be built later; core design focus is blockchain + how it connects to the frontend.
 

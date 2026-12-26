@@ -1,0 +1,57 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { i18next } from "@/i18n/client";
+import { defaultLocale, type Locale } from "@/i18n";
+
+interface AppContextValue {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  theme: "light" | "dark";
+  toggleTheme: () => void;
+}
+
+import { createContext, useContext } from "react";
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used inside Providers");
+  return ctx;
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  useEffect(() => {
+    const storedLocale = window.localStorage.getItem("astay:locale") as Locale | null;
+    if (storedLocale && (storedLocale === "en" || storedLocale === "ar")) {
+      setLocaleState(storedLocale);
+      void i18next.changeLanguage(storedLocale);
+    }
+    const storedTheme = window.localStorage.getItem("astay:theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const initial = storedTheme === "dark" || storedTheme === "light" ? storedTheme : prefersDark ? "dark" : "light";
+    setTheme(initial);
+    document.documentElement.classList.toggle("dark", initial === "dark");
+    document.documentElement.lang = storedLocale ?? defaultLocale;
+  }, []);
+
+  const setLocale = (next: Locale) => {
+    setLocaleState(next);
+    window.localStorage.setItem("astay:locale", next);
+    document.documentElement.lang = next;
+    void i18next.changeLanguage(next);
+  };
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    window.localStorage.setItem("astay:theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+  };
+
+  return <AppContext.Provider value={{ locale, setLocale, theme, toggleTheme }}>{children}</AppContext.Provider>;
+}
