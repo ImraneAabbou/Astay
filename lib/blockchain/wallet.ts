@@ -36,7 +36,6 @@ export async function sendCreateProposal(params: {
   metadataUri: string;
   metadataHash: `0x${string}`;
   optionCount: number;
-  start: bigint;
   end: bigint;
 }): Promise<`0x${string}`> {
   return walletClient().writeContract({
@@ -44,7 +43,7 @@ export async function sendCreateProposal(params: {
     address: CONTRACT_ADDRESS,
     abi: astayAbi,
     functionName: "createProposal",
-    args: [params.metadataUri, params.metadataHash, params.optionCount, params.start, params.end],
+    args: [params.metadataUri, params.metadataHash, params.optionCount, params.end],
   });
 }
 

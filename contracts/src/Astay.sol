@@ -68,16 +68,16 @@ contract Astay {
         string calldata metadataUri,
         bytes32 metadataHash,
         uint8 optionCount,
-        uint64 start,
         uint64 end
     ) external returns (uint256 proposalId) {
         if (optionCount < 2 || optionCount > 32) revert Astay__InvalidOptionCount();
-        if (start < block.timestamp || end <= start) revert Astay__InvalidVotingPeriod();
+        if (end <= block.timestamp) revert Astay__InvalidVotingPeriod();
 
+        uint64 start = uint64(block.timestamp);
         proposalId = nextProposalId++;
         _proposals[proposalId] = Proposal({
             creator: msg.sender,
-            createdAt: uint64(block.timestamp),
+            createdAt: start,
             start: start,
             end: end,
             optionCount: optionCount,

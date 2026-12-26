@@ -25,7 +25,7 @@ contract AstayTest is Test {
 
     function _create(uint8 optionCount) internal returns (uint256 id) {
         vm.prank(alice);
-        id = astay.createProposal("ipfs://bafytest", HASH, optionCount, uint64(block.timestamp), uint64(block.timestamp + 1 days));
+        id = astay.createProposal("ipfs://bafytest", HASH, optionCount, uint64(block.timestamp + 1 days));
     }
 
     function test_createAndGetProposal() public {

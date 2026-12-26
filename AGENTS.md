@@ -6,7 +6,7 @@
 
 - **Name:** Astay
 - **Type:** Web3 voting/proposal platform (blockchain project).
-- **Status:** Early implementation (Next.js scaffold + typed UI shell + server-side IPFS pin route; contracts and on-chain wiring pending). Decisions below are the source of truth unless updated.
+- **Status:** Implemented v1: Foundry contracts + tests, Next.js typed modular UI, i18n, dark/light, server-side IPFS pin + RPC reads, wallet-signed create/vote. Decisions below are the source of truth unless updated.
 
 ## Stack & Conventions (must follow)
 
@@ -47,3 +47,21 @@
 ## Where to read more
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — full architecture, data model, flows, glossary, and open decisions.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

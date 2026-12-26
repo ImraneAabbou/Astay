@@ -16,7 +16,6 @@ export const astayAbi = [
       { name: "metadataUri", type: "string" },
       { name: "metadataHash", type: "bytes32" },
       { name: "optionCount", type: "uint8" },
-      { name: "start", type: "uint64" },
       { name: "end", type: "uint64" },
     ],
     outputs: [{ name: "proposalId", type: "uint256" }],

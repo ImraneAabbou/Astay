@@ -71,13 +71,11 @@ export default function CreateProposalPage() {
       if (!res.ok) throw new Error(data.error || t("common.error"));
 
       // 2. Wallet signs createProposal with immutable metadataUri + fingerprint
-      const start = BigInt(Math.floor(Date.now() / 1000));
       const txHash = await sendCreateProposal({
         account: address,
         metadataUri: data.uri,
         metadataHash: data.hash,
         optionCount: options.length,
-        start,
         end: BigInt(end),
       });
 
