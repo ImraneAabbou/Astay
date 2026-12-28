@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { connectWallet } from "@/lib/blockchain/wallet";
+import { localizeError } from "@/lib/errors";
+import { useI18n } from "@/i18n/client";
 import type { Address, WalletState } from "@/types";
 
 interface WalletContextValue extends WalletState {
@@ -20,6 +22,7 @@ export function useWallet() {
 }
 
 export function WalletProvider({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [wallet, setWallet] = useState<WalletState>({ status: "disconnected" });
 
   useEffect(() => {
@@ -72,11 +75,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       window.localStorage.removeItem(DISCONNECT_FLAG);
       setWallet({ status: "connected", address, chainId });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to connect wallet";
-      window.alert(message);
+      console.error("Wallet connect failed:", err);
+      window.alert(localizeError(err, t));
       setWallet({ status: "disconnected" });
     }
-  }, []);
+  }, [t]);
 
   const disconnect = useCallback(() => {
     window.localStorage.setItem(DISCONNECT_FLAG, "1");

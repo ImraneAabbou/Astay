@@ -13,6 +13,7 @@ import { sendVote } from "@/lib/blockchain/wallet";
 import { publicClient } from "@/lib/blockchain/client";
 import { CONTRACT_ADDRESS } from "@/lib/blockchain/config";
 import { astayAbi } from "@/lib/blockchain/abi";
+import { localizeError } from "@/lib/errors";
 import type { ProposalView } from "@/types";
 
 type WireProposal = Omit<ProposalView, "id" | "createdAt" | "start" | "end" | "totalVotes" | "tallies"> & {
@@ -54,8 +55,9 @@ function ProposalContent() {
         setHasVoted(false);
       }
     } catch (err) {
+      console.error("Load proposal failed:", err);
       setProposal(null);
-      setError(err instanceof Error ? err.message : t("common.error"));
+      setError(localizeError(err, t));
     } finally {
       setLoading(false);
     }
@@ -74,10 +76,14 @@ function ProposalContent() {
     setError("");
     try {
       const hash = await sendVote({ account: address, proposalId: BigInt(id), optionIndex });
-      await publicClient.waitForTransactionReceipt({ hash });
+      const receipt = await publicClient.waitForTransactionReceipt({ hash });
+      if (receipt.status !== "success") {
+        throw new Error(t("errors.txReverted"));
+      }
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.error"));
+      console.error("Vote failed:", err);
+      setError(localizeError(err, t));
     } finally {
       setVoting(null);
     }

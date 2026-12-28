@@ -13,6 +13,7 @@ import { useWallet } from "@/components/layout/WalletContext";
 import { sendCreateProposal } from "@/lib/blockchain/wallet";
 import { publicClient } from "@/lib/blockchain/client";
 import { astayAbi } from "@/lib/blockchain/abi";
+import { localizeError } from "@/lib/errors";
 
 interface DraftOption {
   title: string;
@@ -47,7 +48,7 @@ export default function CreateProposalPage() {
     }
     const end = endDate ? Math.floor(new Date(endDate).getTime() / 1000) : 0;
     if (endDate && (!Number.isFinite(end) || end <= Math.floor(Date.now() / 1000))) {
-      setError("End time must be in the future.");
+      setError(t("errors.endTimeFuture"));
       return;
     }
 
@@ -81,18 +82,22 @@ export default function CreateProposalPage() {
 
       // 3. Wait for receipt, read emitted proposalId, route to /proposals/:id
       const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+      if (receipt.status !== "success") {
+        throw new Error(t("errors.txReverted"));
+      }
       const log = receipt.logs.find((l) => l.address.toLowerCase() === process.env.NEXT_PUBLIC_CONTRACT_ADDRESS?.toLowerCase());
-      if (!log) throw new Error("ProposalCreated event not found in receipt.");
+      if (!log) throw new Error(t("errors.proposalEventNotFound"));
       const decoded = decodeEventLog({
         abi: astayAbi,
         data: log.data,
         topics: log.topics,
       });
-      if (decoded.eventName !== "ProposalCreated") throw new Error("Unexpected event in receipt.");
+      if (decoded.eventName !== "ProposalCreated") throw new Error(t("errors.unexpectedEvent"));
       const proposalId = decoded.args.proposalId;
       router.push(`/proposals/${proposalId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.error"));
+      console.error("Create proposal failed:", err);
+      setError(localizeError(err, t));
     } finally {
       setSubmitting(false);
     }

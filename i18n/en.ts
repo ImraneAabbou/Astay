@@ -84,6 +84,16 @@ const en = {
     copy: "Copy",
     copied: "Copied",
   },
+  errors: {
+    generic: "Something went wrong.",
+    endTimeFuture: "End time must be in the future.",
+    connectFailed: "Failed to connect wallet.",
+    noWalletProvider: "No wallet found. Install MetaMask or use a wallet browser.",
+    proposalEventNotFound: "Proposal was not created on-chain (transaction reverted or wrong contract address).",
+    unexpectedEvent: "Unexpected transaction event.",
+    txRejected: "Transaction was rejected in your wallet.",
+    txReverted: "Transaction reverted on-chain.",
+  },
 };
 
 export type EnMessages = {
@@ -95,5 +105,6 @@ export type EnMessages = {
   mine: { title: string; empty: string; connectHint: string; loading: string };
   wallet: { connect: string; connecting: string; connected: string; disconnect: string; notConnected: string; viewOnlyNotice: string };
   common: { loading: string; error: string; back: string; cancel: string; confirm: string; copy: string; copied: string };
+  errors: { generic: string; endTimeFuture: string; connectFailed: string; noWalletProvider: string; proposalEventNotFound: string; unexpectedEvent: string; txRejected: string; txReverted: string };
 };
 export default en;

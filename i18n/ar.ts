@@ -85,6 +85,16 @@ const ar: EnMessages = {
     copy: "نسخ",
     copied: "تم النسخ",
   },
+  errors: {
+    generic: "حدث خطأ ما.",
+    endTimeFuture: "وقت الانتهاء يجب أن يكون في المستقبل.",
+    connectFailed: "فشل الاتصال بالمحفظة.",
+    noWalletProvider: "لم يتم العثور على محفظة. ثبّت MetaMask أو استخدم متصفح محفظة.",
+    proposalEventNotFound: "لم يتم إنشاء المقترح على السلسلة (المعاملة فشلت أو عنوان العقد غير صحيح).",
+    unexpectedEvent: "حدث معاملة غير متوقع.",
+    txRejected: "تم رفض المعاملة في المحفظة.",
+    txReverted: "فشلت المعاملة على السلسلة.",
+  },
 };
 
 export default ar;
