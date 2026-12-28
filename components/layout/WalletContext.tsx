@@ -44,7 +44,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     try {
       const { address, chainId } = await connectWallet();
       setWallet({ status: "connected", address, chainId });
-    } catch {
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to connect wallet";
+      window.alert(message);
       setWallet({ status: "disconnected" });
     }
   }, []);
