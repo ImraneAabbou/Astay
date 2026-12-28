@@ -112,21 +112,21 @@ function ProposalContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <Badge tone="teal">{t("proposal.title")} #{proposal.id}</Badge>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {proposal.metadata?.title ?? "—"}
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t("proposal.by")} <span className="font-mono">{proposal.creator.slice(0, 6)}…{proposal.creator.slice(-4)}</span>
-            {" · "}{t("proposal.createdAt")} {new Date(Number(proposal.createdAt) * 1000).toLocaleString()}
-            {" · "}{open ? t("proposal.open") : t("proposal.ended")}{!noEnd ? ` ${new Date(endSec * 1000).toLocaleString()}` : ""}
-          </p>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Badge tone="teal">{t("proposal.title")} <bdi>{proposal.id}</bdi></Badge>
+          <Badge tone={open ? "amber" : "slate"}>
+            <ClockIcon size={13} className="me-1" />{open ? t("proposal.open") : t("proposal.ended")}
+          </Badge>
         </div>
-        <Badge tone={open ? "amber" : "slate"}>
-          <ClockIcon size={13} className="mr-1" />{open ? t("proposal.open") : t("proposal.ended")}
-        </Badge>
+        <h1 dir="auto" className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          {proposal.metadata?.title ?? "—"}
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {t("proposal.by")} <bdi className="font-mono">{proposal.creator.slice(0, 6)}…{proposal.creator.slice(-4)}</bdi>
+          {" · "}{t("proposal.createdAt")} <bdi>{new Date(Number(proposal.createdAt) * 1000).toLocaleString()}</bdi>
+          {" · "}{open ? t("proposal.open") : t("proposal.ended")}{!noEnd ? <> <bdi>{new Date(endSec * 1000).toLocaleString()}</bdi></> : ""}
+        </p>
       </div>
 
       {!proposal.metadataValid && (
@@ -137,7 +137,7 @@ function ProposalContent() {
 
       {proposal.metadata?.desc && (
         <Card>
-          <p className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">{proposal.metadata.desc}</p>
+          <p dir="auto" className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">{proposal.metadata.desc}</p>
         </Card>
       )}
 
@@ -153,29 +153,37 @@ function ProposalContent() {
             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
             return (
               <div key={i} className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium text-slate-900 dark:text-slate-100">{opt.title}</p>
-                    {opt.desc && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{opt.desc}</p>}
+                <div className="flex items-start gap-4">
+                  {opt.img && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={opt.img}
+                      alt={opt.title}
+                      className="h-20 w-20 shrink-0 rounded-lg bg-slate-100 object-cover dark:bg-slate-800"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p dir="auto" className="font-medium text-slate-900 dark:text-slate-100">{opt.title}</p>
+                        {opt.desc && <p dir="auto" className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{opt.desc}</p>}
+                      </div>
+                      <span className="shrink-0 text-sm font-semibold text-teal-700 dark:text-teal-400">{pct}% · {count} {t("proposal.votes")}</span>
+                    </div>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div className="h-full rounded-full bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                    <div className="mt-3 flex justify-end">
+                      <Button
+                        size="sm"
+                        variant={canVote ? "primary" : "secondary"}
+                        disabled={!canVote || voting !== null}
+                        onClick={() => castVote(i)}
+                      >
+                        {voting === i ? t("proposal.voting") : status !== "connected" ? t("proposal.connectToVote") : hasVoted ? t("proposal.alreadyVoted") : !open ? t("proposal.expired") : t("proposal.vote")}
+                      </Button>
+                    </div>
                   </div>
-                  <span className="text-sm font-semibold text-teal-700 dark:text-teal-400">{pct}% · {count} {t("proposal.votes")}</span>
-                </div>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                  <div className="h-full rounded-full bg-teal-500 transition-all" style={{ width: `${pct}%` }} />
-                </div>
-                {opt.img && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={opt.img} alt={opt.title} className="mt-3 max-h-40 rounded-lg object-cover" />
-                )}
-                <div className="mt-3">
-                  <Button
-                    size="sm"
-                    variant={canVote ? "primary" : "secondary"}
-                    disabled={!canVote || voting !== null}
-                    onClick={() => castVote(i)}
-                  >
-                    {voting === i ? t("proposal.voting") : status !== "connected" ? t("proposal.connectToVote") : hasVoted ? t("proposal.alreadyVoted") : !open ? t("proposal.expired") : t("proposal.vote")}
-                  </Button>
                 </div>
               </div>
             );

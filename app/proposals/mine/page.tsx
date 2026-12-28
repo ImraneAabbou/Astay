@@ -64,8 +64,10 @@ export default function MyProposalsPage() {
           {proposals.map((p) => (
             <Link key={p.id} href={`/proposals/${p.id}`} className="block">
               <Card className="transition hover:border-teal-400 dark:hover:border-teal-600">
-                <CardTitle>Proposal #{p.id}</CardTitle>
-                <CardDescription className="truncate font-mono">{p.metadataUri} · {p.optionCount} options</CardDescription>
+                <CardTitle>Proposal #<bdi>{p.id}</bdi></CardTitle>
+                <CardDescription className="truncate font-mono" dir="ltr">
+                  <bdi>{p.metadataUri}</bdi> · <bdi>{p.optionCount}</bdi> options
+                </CardDescription>
               </Card>
             </Link>
           ))}

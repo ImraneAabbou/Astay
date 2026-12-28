@@ -22,28 +22,34 @@ export function useApp() {
   return ctx;
 }
 
+function dirForLocale(locale: Locale): "ltr" | "rtl" {
+  return locale === "ar" ? "rtl" : "ltr";
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(defaultLocale);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const storedLocale = window.localStorage.getItem("astay:locale") as Locale | null;
-    if (storedLocale && (storedLocale === "en" || storedLocale === "ar")) {
-      setLocaleState(storedLocale);
-      void i18next.changeLanguage(storedLocale);
-    }
+    const initialLocale = storedLocale && (storedLocale === "en" || storedLocale === "ar") ? storedLocale : defaultLocale;
+    setLocaleState(initialLocale);
+    void i18next.changeLanguage(initialLocale);
+    document.documentElement.lang = initialLocale;
+    document.documentElement.dir = dirForLocale(initialLocale);
+
     const storedTheme = window.localStorage.getItem("astay:theme");
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const initial = storedTheme === "dark" || storedTheme === "light" ? storedTheme : prefersDark ? "dark" : "light";
     setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
-    document.documentElement.lang = storedLocale ?? defaultLocale;
   }, []);
 
   const setLocale = (next: Locale) => {
     setLocaleState(next);
     window.localStorage.setItem("astay:locale", next);
     document.documentElement.lang = next;
+    document.documentElement.dir = dirForLocale(next);
     void i18next.changeLanguage(next);
   };
 

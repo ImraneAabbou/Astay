@@ -110,10 +110,10 @@ export default function CreateProposalPage() {
       </div>
       <Card>
         <form onSubmit={submit} className="space-y-6">
-          <Input label={t("create.proposalTitle")} placeholder={t("create.proposalTitlePlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} required />
+          <Input label={t("create.proposalTitle")} placeholder={t("create.proposalTitlePlaceholder")} value={title} onChange={(e) => setTitle(e.target.value)} required dir="auto" />
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-slate-800 dark:text-slate-200">{t("create.description")}</span>
-            <textarea rows={3} placeholder={t("create.descriptionPlaceholder")} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none focus:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+            <textarea dir="auto" rows={3} placeholder={t("create.descriptionPlaceholder")} value={desc} onChange={(e) => setDesc(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 outline-none focus:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
           </label>
 
           <div className="space-y-3">
@@ -126,10 +126,10 @@ export default function CreateProposalPage() {
             {options.map((opt, i) => (
               <div key={i} className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Input label={`${t("create.optionTitle")} ${i + 1}`} value={opt.title} onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, title: e.target.value } : o)))} required />
-                  <Input label={t("create.optionImage")} value={opt.img} onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, img: e.target.value } : o)))} />
+                  <Input label={`${t("create.optionTitle")} ${i + 1}`} value={opt.title} onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, title: e.target.value } : o)))} required dir="auto" />
+                  <Input label={t("create.optionImage")} value={opt.img} onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, img: e.target.value } : o)))} dir="ltr" />
                   <div className="sm:col-span-2">
-                    <Input label={t("create.optionDescription")} value={opt.desc} onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, desc: e.target.value } : o)))} />
+                    <Input label={t("create.optionDescription")} value={opt.desc} onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, desc: e.target.value } : o)))} dir="auto" />
                   </div>
                 </div>
                 {options.length > 2 && (

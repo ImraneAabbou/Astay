@@ -14,7 +14,7 @@ export function WalletControls() {
     return (
       <Button variant="secondary" size="sm" onClick={disconnect} title={address}>
         <WalletIcon size={16} />
-        {short}
+        <bdi dir="ltr">{short}</bdi>
       </Button>
     );
   }
