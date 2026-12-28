@@ -72,6 +72,17 @@ contract AstayTest is Test {
         astay.vote(id, 0);
     }
 
+    function test_allowsOpenEndedProposal() public {
+        vm.prank(alice);
+        uint256 id = astay.createProposal("ipfs://bafytest", HASH, 2, 0);
+        vm.warp(block.timestamp + 365 days);
+        vm.prank(bob);
+        astay.vote(id, 1);
+        assertEq(astay.getOptionTally(id, 1), 1);
+        (, , , uint64 end, , , , ) = astay.getProposal(id);
+        assertEq(end, 0);
+    }
+
     function test_gateCanBeSwappedWithoutRedeploy() public {
         uint256 id = _create(2);
         allowlist = new AllowlistGate(admin);

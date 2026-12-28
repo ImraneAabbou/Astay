@@ -64,6 +64,7 @@ contract Astay {
 
     /// @notice Creates an immutable proposal. Metadata (title/desc/options incl. imgs) lives
     /// off-chain on IPFS; metadataHash is keccak256 of the canonical metadata JSON.
+    /// @param end Voting end timestamp (unix seconds). Use 0 for no end date (open-ended).
     function createProposal(
         string calldata metadataUri,
         bytes32 metadataHash,
@@ -71,7 +72,7 @@ contract Astay {
         uint64 end
     ) external returns (uint256 proposalId) {
         if (optionCount < 2 || optionCount > 32) revert Astay__InvalidOptionCount();
-        if (end <= block.timestamp) revert Astay__InvalidVotingPeriod();
+        if (end != 0 && end <= block.timestamp) revert Astay__InvalidVotingPeriod();
 
         uint64 start = uint64(block.timestamp);
         proposalId = nextProposalId++;
@@ -94,7 +95,7 @@ contract Astay {
         Proposal storage p = _proposals[proposalId];
         if (p.creator == address(0)) revert Astay__ProposalNotFound();
         if (block.timestamp < p.start) revert Astay__VotingNotStarted();
-        if (block.timestamp > p.end) revert Astay__VotingClosed();
+        if (p.end != 0 && block.timestamp > p.end) revert Astay__VotingClosed();
         if (optionIndex >= p.optionCount) revert Astay__InvalidOption();
         if (hasVoted[proposalId][msg.sender]) revert Astay__AlreadyVoted();
         if (!gate.isEligible(msg.sender)) revert Astay__NotEligible();

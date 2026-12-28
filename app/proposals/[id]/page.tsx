@@ -97,7 +97,8 @@ function ProposalContent() {
   const nowSec = Math.floor(Date.now() / 1000);
   const startSec = Number(proposal.start);
   const endSec = Number(proposal.end);
-  const open = nowSec >= startSec && nowSec <= endSec;
+  const noEnd = endSec === 0;
+  const open = nowSec >= startSec && (noEnd || nowSec <= endSec);
   const canVote = status === "connected" && open && !hasVoted;
   const total = Number(proposal.totalVotes);
   const options = proposal.metadata?.options ?? [];
@@ -114,7 +115,7 @@ function ProposalContent() {
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {t("proposal.by")} <span className="font-mono">{proposal.creator.slice(0, 6)}…{proposal.creator.slice(-4)}</span>
             {" · "}{t("proposal.createdAt")} {new Date(Number(proposal.createdAt) * 1000).toLocaleString()}
-            {" · "}{open ? t("proposal.open") : t("proposal.ended")} {new Date(endSec * 1000).toLocaleString()}
+            {" · "}{open ? t("proposal.open") : t("proposal.ended")}{!noEnd ? ` ${new Date(endSec * 1000).toLocaleString()}` : ""}
           </p>
         </div>
         <Badge tone={open ? "amber" : "slate"}>

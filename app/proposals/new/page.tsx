@@ -45,8 +45,8 @@ export default function CreateProposalPage() {
       setError(t("create.minOptions"));
       return;
     }
-    const end = Math.floor(new Date(endDate).getTime() / 1000);
-    if (!Number.isFinite(end) || end <= Math.floor(Date.now() / 1000)) {
+    const end = endDate ? Math.floor(new Date(endDate).getTime() / 1000) : 0;
+    if (endDate && (!Number.isFinite(end) || end <= Math.floor(Date.now() / 1000))) {
       setError("End time must be in the future.");
       return;
     }
@@ -136,7 +136,7 @@ export default function CreateProposalPage() {
             ))}
           </div>
 
-          <Input label={t("create.endDate")} type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+          <Input label={t("create.endDate")} type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} hint={t("create.endDateHint")} />
 
           {status !== "connected" && <p className="text-xs text-amber-600 dark:text-amber-400">{t("wallet.viewOnlyNotice")}</p>}
           {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}

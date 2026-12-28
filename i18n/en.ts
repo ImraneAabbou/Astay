@@ -54,7 +54,8 @@ const en = {
     optionImage: "Image URL (optional)",
     addOption: "Add option",
     removeOption: "Remove",
-    endDate: "Voting ends at",
+    endDate: "Voting ends at (optional)",
+    endDateHint: "Leave empty for no end date (open-ended).",
     submit: "Create proposal",
     submitting: "Creating...",
     success: "Proposal created.",
@@ -90,7 +91,7 @@ export type EnMessages = {
   nav: { home: string; myProposals: string; connectWallet: string; disconnect: string; wrongNetwork: string };
   home: { title: string; subtitle: string; idLabel: string; idPlaceholder: string; openProposal: string; createProposal: string; myProposals: string; myProposalsHint: string };
   proposal: { title: string; by: string; createdAt: string; endsAt: string; ended: string; open: string; results: string; vote: string; voting: string; connectToVote: string; alreadyVoted: string; notEligible: string; expired: string; notFound: string; invalidMetadata: string; option: string; votes: string; youVoted: string; viewOnly: string };
-  create: { title: string; proposalTitle: string; proposalTitlePlaceholder: string; description: string; descriptionPlaceholder: string; options: string; optionTitle: string; optionDescription: string; optionImage: string; addOption: string; removeOption: string; endDate: string; submit: string; submitting: string; success: string; minOptions: string };
+  create: { title: string; proposalTitle: string; proposalTitlePlaceholder: string; description: string; descriptionPlaceholder: string; options: string; optionTitle: string; optionDescription: string; optionImage: string; addOption: string; removeOption: string; endDate: string; endDateHint: string; submit: string; submitting: string; success: string; minOptions: string };
   mine: { title: string; empty: string; connectHint: string; loading: string };
   wallet: { connect: string; connecting: string; connected: string; disconnect: string; notConnected: string; viewOnlyNotice: string };
   common: { loading: string; error: string; back: string; cancel: string; confirm: string; copy: string; copied: string };
